@@ -1,4 +1,3 @@
-# ----------- IMPORTS -----------
 import cv2
 import tkinter as tk
 from tkinter import filedialog, messagebox
@@ -7,17 +6,14 @@ import random
 import sqlite3
 import hashlib
 
-#------------ DATABASE -------------
 conn = sqlite3.connect("users.db")
 cursor = conn.cursor()
 cursor.execute("""CREATE TABLE IF NOT EXISTS users ( id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL, password TEXT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)""")
 conn.commit()
 
-# ----------- IMAGE HISTORY TABLE ----------
 cursor.execute("""CREATE TABLE IF NOT EXISTS images(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER,file_path TEXT,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(user_id) REFERENCES users(id))""")
 conn.commit()
 
-# ----------- DATABASE FUNCTIONS -----------
 def user_exists(username):
     cursor.execute("SELECT * FROM users WHERE username=?",(username,))
     return cursor.fetchone() is not None
@@ -35,15 +31,12 @@ def get_user_id(username):
     result = cursor.fetchone()
     return result[0] if result else None
 
-# ----------- GLOBAL VARIABLES -----------
 img_array_global = None
 current_user = ""
 
-# ----------- HASH PASSWORD --------------
 def hash_password(password):
     return hashlib.sha256(password.encode()).hexdigest()
 
-#------------ REGISTER WINDOW -------------
 def register_window():
     for widget in root.winfo_children():
         if isinstance(widget, tk.Toplevel):
@@ -103,7 +96,6 @@ def register_window():
     tk.Button(frame, text="Register", command=register,
               bg="#009688", fg="white", width=25).pack(pady=10)
 
-#------------ LOGIN WINDOW --------------
 def login_window():
     for widget in root.winfo_children():
         if isinstance(widget, tk.Toplevel):
@@ -149,7 +141,6 @@ def login_window():
     tk.Button(frame, text="Login", command=login, bg="#9C27B0", fg="white", width=25).pack(pady=10)
     tk.Button(frame, text="New User? Register",command=lambda: [win.destroy(), register_window()],bg="#009688",fg="white",width=25).pack(pady=5)
 
-# ----------- IMAGE PROCESSING -----------
 def process_image(path):
     global img_array_global
 
@@ -169,7 +160,6 @@ def process_image(path):
     
     img_array_global = sketch
 
-# ----------- THREAD FUNCTION -----------
 def start_drawing():
     if img_array_global is None:
         messagebox.showerror("Error", "Process image first!")
@@ -205,7 +195,6 @@ def start_drawing():
     tk.Button(frame, text="Back to Main",command=go_back,bg="#2196F3", fg="white", width=25).pack(pady=5)
     
 
-#---------- SAVE IMAGE ----------
 def save_image(parent_window):
     if img_array_global is None:
         messagebox.showerror("Error", "No image to save")
@@ -219,7 +208,6 @@ def save_image(parent_window):
         messagebox.showinfo("Saved", "Image saved successfully",parent=parent_window)
         parent_window.lift()
 
-# ----------- LOGOUT --------------
 def logout():
     global current_user
     current_user =""
@@ -227,7 +215,7 @@ def logout():
     welcome_label.config(text="Welcome")
     root.withdraw()
     login_window()
-# ----------- GUI -----------
+
 def upload_image():
     global image_path
     file = filedialog.askopenfilename(filetypes=[("Image Files", "*.png *.jpg *.jpeg")])
